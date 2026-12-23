@@ -1,0 +1,8 @@
+node_modules/
+target/
+.env
+*.log
+.DS_Store
+_to_delete/
+target-interim/
+data/dry-run.json
