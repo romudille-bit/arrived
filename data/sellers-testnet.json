@@ -1,0 +1,45 @@
+{
+  "note": "Testnet sellers, kept by hand: the two example sellers in examples/seller.mjs and AgentPay's testnet gateway. No x402 seller on Stellar testnet is listed in the Bazaar.",
+  "network": "stellar:testnet",
+  "hosts": [
+    {
+      "host": "localhost:4021",
+      "payTo": [
+        "GC7F5ZMZKSKWFX5L3VW5WH6HNYCIOT3WANSYA3QGCCLSZG7BDQ6BCHXL"
+      ],
+      "listings": 0,
+      "target": {
+        "url": "http://localhost:4021/quote",
+        "amount": "10000",
+        "payTo": "GC7F5ZMZKSKWFX5L3VW5WH6HNYCIOT3WANSYA3QGCCLSZG7BDQ6BCHXL",
+        "input": null
+      }
+    },
+    {
+      "host": "localhost:4022",
+      "payTo": [
+        "GCFGS537JZ5QTZUPMWNP4C6KDTUS7YBDWNWILI4FYXIKRV5WNHSU2MI7"
+      ],
+      "listings": 0,
+      "target": {
+        "url": "http://localhost:4022/quote",
+        "amount": "10000",
+        "payTo": "GCFGS537JZ5QTZUPMWNP4C6KDTUS7YBDWNWILI4FYXIKRV5WNHSU2MI7",
+        "input": null
+      }
+    },
+    {
+      "host": "gateway-testnet-production.up.railway.app",
+      "payTo": [
+        "GBI6GZW2MDSZ6N5BN7JSDCTQQ6NEOC6PSDAVYTMYXWXOPUVWQ3O5E67S"
+      ],
+      "listings": 0,
+      "target": {
+        "url": "https://gateway-testnet-production.up.railway.app/tools/pre_trade_check/call",
+        "amount": "100000",
+        "payTo": "GBI6GZW2MDSZ6N5BN7JSDCTQQ6NEOC6PSDAVYTMYXWXOPUVWQ3O5E67S",
+        "input": null
+      }
+    }
+  ]
+}
