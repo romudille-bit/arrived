@@ -1,0 +1,451 @@
+{
+  "crawled_at": "2026-12-23T14:21:04.717Z",
+  "source": "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources",
+  "network": "stellar:pubnet",
+  "catalog_listings": 52231,
+  "pages_failed": 35,
+  "stellar_listings": 2188,
+  "payees": 10,
+  "hosts": [
+    {
+      "host": "agent402.tools",
+      "payTo": [
+        "GDNJXCKW7ZM7GEEVP674TWPU26YJNBQ2FI4ZIPRKTPTNUEJMDHFJWWRL"
+      ],
+      "listings": 618,
+      "target": {
+        "url": "https://agent402.tools/api/crypto-price",
+        "amount": "10000",
+        "payTo": "GDNJXCKW7ZM7GEEVP674TWPU26YJNBQ2FI4ZIPRKTPTNUEJMDHFJWWRL",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "coins": "BTC",
+            "currency": "usd"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.vextorium.com",
+      "payTo": [
+        "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH"
+      ],
+      "listings": 235,
+      "target": {
+        "url": "https://api.vextorium.com/v1/ping",
+        "amount": "10000",
+        "payTo": "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH",
+        "input": {
+          "method": "POST",
+          "path": {},
+          "query": {},
+          "body": {
+            "echo": "hello"
+          }
+        }
+      }
+    },
+    {
+      "host": "api.sitecheck-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 226,
+      "target": {
+        "url": "https://api.sitecheck-api.workers.dev/api/fx",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "amount": "250",
+            "from": "USD",
+            "to": "EUR,GBP,TRY"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.chainmarket-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 175,
+      "target": {
+        "url": "https://api.chainmarket-api.workers.dev/api/crypto/swap-to-usdc",
+        "amount": "10000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "amount": "0.001",
+            "chain": "base",
+            "sellToken": "ETH",
+            "taker": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.fadeandco.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 136,
+      "target": {
+        "url": "https://api.fadeandco.workers.dev/api/agent-intel/crosschain-gas-priority-fee",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "chain": "base"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.webintel-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 129,
+      "target": {
+        "url": "https://api.webintel-api.workers.dev/api/security/cve-nvd-lookup",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "cveId": "CVE-2021-44228"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.companyrecords-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 121,
+      "target": {
+        "url": "https://api.companyrecords-api.workers.dev/api/b2b/texas-sos-business",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "limit": "5",
+            "q": "realty"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.healthtravel-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 121,
+      "target": {
+        "url": "https://api.healthtravel-api.workers.dev/api/travel/bringatrailer-auctions",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "limit": "5",
+            "q": "porsche"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.jobsproperty-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 112,
+      "target": {
+        "url": "https://api.jobsproperty-api.workers.dev/api/jobs/teamtailor-jobs",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "limit": "5",
+            "subdomain": "career"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.tradeenergy-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 111,
+      "target": {
+        "url": "https://api.tradeenergy-api.workers.dev/api/energy/nrel-atb-cost-benchmarks",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "metric": "LCOE",
+            "scenario": "Moderate",
+            "technology": "UtilityPV",
+            "year": "2030"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.shopsocial-api.workers.dev",
+      "payTo": [
+        "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+      ],
+      "listings": 110,
+      "target": {
+        "url": "https://api.shopsocial-api.workers.dev/api/social/youtube-channel-search",
+        "amount": "20000",
+        "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "query": "education"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.carbon-cashmere.de",
+      "payTo": [
+        "GDYFWCUFLG7MZAITOOVITYDNCLVJXWJ7OASYJAJPPOTONUQRNBCRO2VP"
+      ],
+      "listings": 45,
+      "target": {
+        "url": "https://api.carbon-cashmere.de/v1/btc-derivatives/coinbase-messages",
+        "amount": "200000",
+        "payTo": "GDYFWCUFLG7MZAITOOVITYDNCLVJXWJ7OASYJAJPPOTONUQRNBCRO2VP",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {},
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "presign-guard.fizzl.eu",
+      "payTo": [
+        "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ"
+      ],
+      "listings": 9,
+      "target": {
+        "url": "https://presign-guard.fizzl.eu/v1/token",
+        "amount": "100000",
+        "payTo": "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "chain": "solana"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "ichimoku-signal.fizzl.eu",
+      "payTo": [
+        "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ"
+      ],
+      "listings": 8,
+      "target": {
+        "url": "https://ichimoku-signal.fizzl.eu/signal/BTC-USDT",
+        "amount": "100000",
+        "payTo": "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ",
+        "input": {
+          "method": "GET",
+          "path": {
+            "pair": "BTC-USDT"
+          },
+          "query": {
+            "interval": "1h"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "x402-doctor.fizzl.eu",
+      "payTo": [
+        "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ"
+      ],
+      "listings": 8,
+      "target": {
+        "url": "https://x402-doctor.fizzl.eu/api/v1/preflight",
+        "amount": "10000",
+        "payTo": "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "max_usd": "0.05",
+            "url": "https://ichimoku-signal.fizzl.eu/signal/BTC-USDT"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "api.lumitrades.io",
+      "payTo": [
+        "GCKTH26VNR4H4WLCXS5DX6563XRQQXWP5QKQWFD6CHOGTZJ2N5GKBU2L"
+      ],
+      "listings": 6,
+      "target": {
+        "url": "https://api.lumitrades.io/v1/trust/receipts",
+        "amount": "50000",
+        "payTo": "GCKTH26VNR4H4WLCXS5DX6563XRQQXWP5QKQWFD6CHOGTZJ2N5GKBU2L",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "seller": "api.printmoneylab.com"
+          },
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "agentpay.tools",
+      "payTo": [
+        "GB7THTEVT2T7CZQ5TFUOIQSI32XCJ7BHWS35OBTAI2V4FNL7BXZZ2GM2"
+      ],
+      "listings": 5,
+      "target": {
+        "url": "https://agentpay.tools/tools/verified_route/call",
+        "amount": "100000",
+        "payTo": "GB7THTEVT2T7CZQ5TFUOIQSI32XCJ7BHWS35OBTAI2V4FNL7BXZZ2GM2",
+        "input": {
+          "method": "POST",
+          "path": {},
+          "query": {},
+          "body": {
+            "parameters": {
+              "budget_usd": 1,
+              "chain": "",
+              "need": "dex pair liquidity"
+            }
+          }
+        }
+      }
+    },
+    {
+      "host": "api.agentweather.io",
+      "payTo": [
+        "GAROVY3KM7MSM44NXTWXQPHBGJAVX3JXT3Q3M43NGMJNSS2DPAYWMOIV"
+      ],
+      "listings": 5,
+      "target": {
+        "url": "https://api.agentweather.io/v1/pulse/storm",
+        "amount": "10000",
+        "payTo": "GAROVY3KM7MSM44NXTWXQPHBGJAVX3JXT3Q3M43NGMJNSS2DPAYWMOIV",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {},
+          "body": null
+        }
+      }
+    },
+    {
+      "host": "app.heinrichstech.com",
+      "payTo": [
+        "GCB5WZT5VCBBATGMQMTB6TLUXD6KQC6N5ITRWK3CCP4J3YOCE45FA2GO"
+      ],
+      "listings": 4,
+      "target": {
+        "url": "https://app.heinrichstech.com/v1/cdp/echo",
+        "amount": "10000",
+        "payTo": "GCB5WZT5VCBBATGMQMTB6TLUXD6KQC6N5ITRWK3CCP4J3YOCE45FA2GO",
+        "input": {
+          "method": "POST",
+          "path": {},
+          "query": {},
+          "body": {
+            "message": "hello bitbooth"
+          }
+        }
+      }
+    },
+    {
+      "host": "buy.fizzl.eu",
+      "payTo": [
+        "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ"
+      ],
+      "listings": 3,
+      "target": {
+        "url": "https://buy.fizzl.eu/v1/pay",
+        "amount": "120000",
+        "payTo": "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ",
+        "input": {
+          "method": "POST",
+          "path": {},
+          "query": {
+            "method": "GET",
+            "url": "https://ichimoku-signal.fizzl.eu/signal/BTC-USDT"
+          },
+          "body": {}
+        }
+      }
+    },
+    {
+      "host": "helprentdanang.com",
+      "payTo": [
+        "GB3XVWOCLA6XERF4AXOW5UV6Z534CGP2KFUPNYSXCNNVA57PWAMWYJP7"
+      ],
+      "listings": 1,
+      "target": {
+        "url": "https://helprentdanang.com/api/v1/paid/listings/",
+        "amount": "2500000",
+        "payTo": "GB3XVWOCLA6XERF4AXOW5UV6Z534CGP2KFUPNYSXCNNVA57PWAMWYJP7",
+        "input": {
+          "method": "GET",
+          "path": {},
+          "query": {
+            "bedrooms": "2",
+            "city": "danang",
+            "district": "son-tra",
+            "price_max": "15000000"
+          },
+          "body": null
+        }
+      }
+    }
+  ]
+}

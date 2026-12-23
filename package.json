@@ -1,0 +1,30 @@
+{
+  "name": "arrived",
+  "version": "0.1.0",
+  "description": "Pay a Stellar x402 seller only if it has delivered before.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "arrived": "bin/arrived.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "list": "node bin/arrived.mjs list",
+    "status": "node bin/arrived.mjs status",
+    "pay": "node bin/arrived.mjs pay",
+    "seller:honest": "node examples/seller.mjs honest",
+    "seller:empty": "node examples/seller.mjs empty",
+    "sellers": "node src/sellers.mjs",
+    "check": "node src/check.mjs",
+    "check:dry": "node src/check.mjs --dry"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "@x402/stellar": "2.35.0"
+  },
+  "author": "AgentPay (https://agentpay.tools)"
+}
