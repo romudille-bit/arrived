@@ -6,6 +6,8 @@ With x402, an AI agent pays first and hopes the answer arrives. Wallets built fo
 
 Arrived adds that one fact. It buys from each seller once, records on Stellar what came back, and gives agents a client that pays only sellers with a delivery on record.
 
+[![CI](https://github.com/romudille-bit/arrived/actions/workflows/ci.yml/badge.svg)](https://github.com/romudille-bit/arrived/actions/workflows/ci.yml)
+
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), December 2026.
 
 ## Who it is for
@@ -27,8 +29,10 @@ You need Node 22 or newer. There are no environment variables to set, and nothin
 ```sh
 npm ci
 npm run list      # the demo: what the registry says about each known seller
-npm test          # 24 unit tests
+npm test          # 37 unit tests
 ```
+
+Reading goes through public Soroban RPC servers. If one cannot be reached the next is tried; `ARRIVED_RPC_URL` sets your own, or several separated by commas.
 
 ```
 registry CAJZBTFEGRGRGDMKD7M3GCFCSFKXA2XXGBZUJXT266SNSXFPSGUHUSPV on stellar:pubnet
@@ -93,6 +97,53 @@ npm run pay -- http://localhost:4022/quote                # refused: nothing is 
 ```
 
 The refusal happens before any payment is signed. `ARRIVED_MAX_PER_CALL` caps the price the client accepts.
+
+Without other instructions, `status` and `pay` make the example call the seller publishes for itself. To make your own, put the query in the URL and pass `--method` and `--data`:
+
+```sh
+npm run pay -- "https://agent402.tools/api/crypto-price?coins=XLM&currency=eur" --method GET
+npm run pay -- https://seller.example/api/search --data '{"q":"stellar"}'     # a body makes it a POST
+```
+
+## Use it from code
+
+The same check as a function, for an agent that would otherwise call `fetch`:
+
+```js
+import { arrived } from "arrived";
+
+const client = arrived({ payerSecret: process.env.ARRIVED_PAYER_SECRET, maxPerCall: 0.01 });
+
+const result = await client.fetch("https://agent402.tools/api/crypto-price?coins=XLM");
+if (result.refused) {
+  console.log(result.reason);            // nothing was signed, nothing was paid
+} else {
+  console.log(result.status, result.paymentTx, result.body.toString());
+}
+
+const seller = await client.status("https://agent402.tools/api/crypto-price");   // no key needed
+```
+
+`fetch` takes `method`, `body`, `query` and `headers`. An endpoint that asks for no payment is passed through unpaid. The package is not on npm. Inside a clone of this repository the import above works as written; from elsewhere, import `src/index.mjs` by its path.
+
+## A contract that reads the registry
+
+`contracts/pay-guard` is a small example of the other way to use the registry: from a contract. Its `pay` moves tokens from a buyer to a seller only if the registry's `payee_is_delivering` says yes, and otherwise fails and moves nothing. It is the check a wallet or a spending policy would make, and it is an example, not a wallet.
+
+Its four tests run against the registry build that is deployed, not against the source. On testnet it is deployed against the testnet registry:
+
+| | |
+|---|---|
+| Example contract | [`CAXUF6VT4AWE6MGQLY2OWCJBXDLSQIM6BJSCVH62OMHWG2VTSVTXAFCS`](https://stellar.expert/explorer/testnet/contract/CAXUF6VT4AWE6MGQLY2OWCJBXDLSQIM6BJSCVH62OMHWG2VTSVTXAFCS) |
+| A payment to the honest seller, let through | [`fc392a11…`](https://stellar.expert/explorer/testnet/tx/fc392a110d92c0ec029a5e9c8142846b007c275a0cef36dab23c588aac114f81) |
+
+The same call for the empty seller fails with the contract's error 1, `SellerNotDelivering`. A failed call leaves no transaction to link to; you can repeat it without a key:
+
+```sh
+stellar contract invoke --network testnet --source-account <any funded testnet account> --send=no \
+  --id CAXUF6VT4AWE6MGQLY2OWCJBXDLSQIM6BJSCVH62OMHWG2VTSVTXAFCS \
+  -- allows --pay_to GCFGS537JZ5QTZUPMWNP4C6KDTUS7YBDWNWILI4FYXIKRV5WNHSU2MI7      # false
+```
 
 ## On-chain
 
@@ -177,11 +228,11 @@ The contract holds no money and moves none. A settled outcome must name its paym
 Build and test it with the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 or newer and Rust 1.91 or newer:
 
 ```sh
-cargo test -p delivery-registry     # 10 tests
+cargo test --workspace     # 10 tests of the registry, 4 of the example contract
 stellar contract build
 ```
 
-The deployed build is in `contracts/registry/wasm/`.
+The deployed build is in `contracts/registry/wasm/` (SHA-256 `251e1bbef2476b438f4fe9023273b81445d06b38e5f0036cecb6cfaf8f15fae1`, the hash the explorer shows for the contract).
 
 ## Check sellers yourself
 
@@ -192,7 +243,9 @@ npm run check         # paid, within ARRIVED_MAX_PER_CALL and ARRIVED_MAX_PER_RU
 npm run check -- --url http://localhost:4021/quote
 ```
 
-`check` writes one file per day in `data/` and saves after every purchase, so a run that stops early continues where it left off. A purchase whose record did not get written is recorded on the next run, without buying again. Results reach a registry only when `ARRIVED_ADMIN_SECRET` is that registry's admin. To run your own, deploy the contract with your account as admin and set `ARRIVED_REGISTRY`.
+`check` writes one file per day in `data/` and saves after every purchase, so a run that stops early continues where it left off. A purchase whose record did not get written is recorded on the next run, without buying again.
+
+A seller that answers as if it was paid, while no transfer shows on-chain yet, is not written down as "not charged" straight away. The purchase stays pending, and a run made at least five minutes later looks for the transfer again before anything is recorded. Results reach a registry only when `ARRIVED_ADMIN_SECRET` is that registry's admin. To run your own, deploy the contract with your account as admin and set `ARRIVED_REGISTRY`.
 
 Response bodies are never stored, only their size and SHA-256.
 
@@ -203,7 +256,12 @@ Response bodies are never stored, only their size and SHA-256.
 - **Writing costs XLM.** A record cost about 0.19 XLM on mainnet. The checker offers 0.002 XLM for inclusion (`ARRIVED_INCLUSION_FEE`); at the network minimum, two of our records expired unincluded and had to be sent again.
 - **One writer.** AgentPay runs the checker and is the only account that can write. A record is our statement about one purchase. The payment it names can be verified by anyone; the judgment that the response was valid cannot.
 - **One purchase is a small sample.** A seller that delivered once can fail the next buyer. The record goes stale after 30 days for that reason.
-- **"Delivered" means a successful, non-empty answer.** It does not grade the quality of the answer.
+- **"Delivered" means a successful, non-empty answer.** It does not grade the quality of the answer, so a seller that answers 200 with an error message inside counts as delivered.
+- **A seller can recognise the checker.** It buys from one address with a fixed user agent. A seller could deliver to it and fail everyone else.
+- **For a payee with several hosts, the payee-level answer follows the latest check on any of them.** A delivery on one host hides an earlier failure on another. The per-host answer, which the client uses, does not have this problem.
+- **The contract does not stop one payment from being recorded twice.** The checker never does it, and every record is a public event that names its payment.
+- **The writer role is handed over in one step** (`set_admin`), with no confirmation by the new account.
+- **Records live 100 days from their last write**, and so does the contract instance. With a 30-day rule this only matters if the checker stops running.
 - **The contract is not audited.** It holds no funds.
 - **The example sellers are deliberately minimal** and are meant for testnet.
 
@@ -217,6 +275,8 @@ AgentPay has also applied to Stellar Instawards with a different piece of work: 
 
 ```
 bin/arrived.mjs         the client: status, list, pay
+src/index.mjs           the same check as a library
+src/args.mjs            command-line arguments and the buyer's own request
 src/check.mjs           the checker
 src/buy.mjs             asking a seller for its price, and paying it
 src/settlement.mjs      finding the transfer on-chain
@@ -225,6 +285,7 @@ src/registry.mjs        reading and writing the contract
 src/sellers.mjs         finding sellers in the Bazaar catalog
 src/x402.mjs            reading payment requests and receipts
 contracts/registry      the Soroban contract and its tests
+contracts/pay-guard     an example contract that reads the registry before it pays
 examples/seller.mjs     an honest seller and one that returns nothing
 data/                   seller lists and check results
 ```

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/registry"]
+members = ["contracts/registry", "contracts/pay-guard"]
 
 [profile.release]
 opt-level = "z"
