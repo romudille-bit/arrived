@@ -8,20 +8,26 @@ Arrived adds that one fact. It buys from each seller once, records on Stellar wh
 
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), December 2026.
 
+## Who it is for
+
+- **Developers of agents that buy over x402 on Stellar.** Use the client, or run `status` before your own payment code and branch on the exit code.
+- **Builders of agent wallets and spending policies.** A Soroban contract can call `payee_is_delivering` on the registry before it lets a payment through.
+- **Sellers.** A seller that delivers gets a public record of it that any buyer can read.
+
 ## The three parts
 
 1. **The checker** (`src/check.mjs`) makes one real purchase from a seller with the stock `@x402/stellar` client, using the example call the seller publishes for itself. It then looks for the USDC transfer on-chain, whatever the seller answered.
 2. **The registry** (`contracts/registry`) is a small Soroban contract that holds the latest result for each seller. One account writes. Anyone can read, including other contracts: a wallet policy can call `payee_is_delivering` before it lets a payment through.
 3. **The client** (`bin/arrived.mjs`) asks the registry before it pays. A seller that delivered recently is paid. A seller that took a payment and returned nothing is refused, and so is a seller nobody has checked.
 
-## Try it without a key
+## How to run
 
-You need Node 22 or newer. Nothing below needs an account, a key or money: it reads the registry on Stellar mainnet.
+You need Node 22 or newer. There are no environment variables to set, and nothing in this section needs an account, a key or money: it reads the registry on Stellar mainnet.
 
 ```sh
 npm ci
+npm run list      # the demo: what the registry says about each known seller
 npm test          # 24 unit tests
-npm run list      # what the registry says about each known seller
 ```
 
 ```
