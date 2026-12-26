@@ -15,8 +15,7 @@ const NETWORKS = {
     passphrase: "Public Global Stellar Network ; September 2015",
     rpc: "https://mainnet.sorobanrpc.com",
     explorer: "https://stellar.expert/explorer/public",
-    // Deployed registry; filled in after deployment.
-    registry: "",
+    registry: "CAJZBTFEGRGRGDMKD7M3GCFCSFKXA2XXGBZUJXT266SNSXFPSGUHUSPV",
   },
   "stellar:testnet": {
     passphrase: "Test SDF Network ; September 2015",
@@ -26,8 +25,9 @@ const NETWORKS = {
   },
 };
 
-// Testnet until the registry is deployed on pubnet.
-const DEFAULT_NETWORK = "stellar:testnet";
+// The real sellers are on pubnet. The example sellers in examples/ run on testnet:
+// set ARRIVED_NETWORK=stellar:testnet for them.
+const DEFAULT_NETWORK = "stellar:pubnet";
 
 export function config() {
   loadEnv();
@@ -44,6 +44,8 @@ export function config() {
     adminSecret: process.env.ARRIVED_ADMIN_SECRET || "",
     maxPerCall: Number(process.env.ARRIVED_MAX_PER_CALL || "0.30"),
     maxPerRun: Number(process.env.ARRIVED_MAX_PER_RUN || "0.50"),
+    // Stroops offered for inclusion when writing to the registry (20000 = 0.002 XLM).
+    inclusionFee: process.env.ARRIVED_INCLUSION_FEE || "20000",
     // A delivery older than this no longer counts.
     maxAgeSecs: Number(process.env.ARRIVED_MAX_AGE_DAYS || "30") * 86_400,
     // The sellers to check and list: crawled on pubnet, kept by hand on testnet.

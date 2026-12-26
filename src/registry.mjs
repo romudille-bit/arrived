@@ -37,12 +37,15 @@ function decodeStatus(s) {
 }
 
 export class Registry {
-  constructor({ rpcUrl, passphrase, contractId }) {
+  constructor({ rpcUrl, passphrase, contractId, inclusionFee = "20000" }) {
     if (!contractId) throw new Error("no registry contract set (ARRIVED_REGISTRY)");
     this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") });
     this.passphrase = passphrase;
     this.contract = new Contract(contractId);
     this.contractId = contractId;
+    // Stroops offered on top of the resource fee. At the 100-stroop minimum a
+    // record can sit unincluded on pubnet until it expires.
+    this.inclusionFee = String(inclusionFee);
   }
 
   async #read(method, ...args) {
@@ -84,7 +87,7 @@ export class Registry {
     if (!code) throw new Error(`unknown outcome ${outcome}`);
     const txBytes = paymentTx ? Buffer.from(paymentTx, "hex") : Buffer.alloc(32);
     const account = await this.server.getAccount(admin.publicKey());
-    const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: this.passphrase })
+    const tx = new TransactionBuilder(account, { fee: this.inclusionFee, networkPassphrase: this.passphrase })
       .addOperation(this.contract.call(
         "record",
         address(payTo),
@@ -101,12 +104,14 @@ export class Registry {
     prepared.sign(admin);
     const sent = await this.server.sendTransaction(prepared);
     if (sent.status === "ERROR") throw new Error(`record rejected: ${JSON.stringify(sent.errorResult ?? sent)}`);
-    for (let i = 0; i < 30; i++) {
+    // Wait past the transaction's own time bound (60 s). After that it can no
+    // longer be included, so recording the same check again cannot count it twice.
+    for (let i = 0; i < 75; i++) {
       const got = await this.server.getTransaction(sent.hash);
       if (got.status === "SUCCESS") return sent.hash;
       if (got.status === "FAILED") throw new Error(`record failed: ${sent.hash}`);
       await new Promise((r) => setTimeout(r, 1000));
     }
-    throw new Error(`record not confirmed in time: ${sent.hash}`);
+    throw new Error(`record expired before it was included: ${sent.hash}`);
   }
 }

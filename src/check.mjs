@@ -21,6 +21,25 @@ const DRY = args.includes("--dry");
 const ONLY = args.includes("--only") ? args[args.indexOf("--only") + 1].split(",") : null;
 const URL_ARG = args.includes("--url") ? args[args.indexOf("--url") + 1] : null;
 
+// Writes one check to the registry. A row that already has its record is left alone.
+async function recordRow(ctx, row) {
+  if (!ctx.registry || !ctx.cfg.adminSecret || !row.outcome || row.record_tx) return;
+  delete row.record_error;
+  try {
+    row.record_tx = await ctx.registry.record(ctx.cfg.adminSecret, {
+      payTo: row.pay_to,
+      hostHash: hostHash(row.url),
+      resourceHash: resourceHash(row.url),
+      outcome: row.outcome,
+      receipt: row.receipt ?? false,
+      amount: BigInt(row.amount),
+      paymentTx: row.payment_tx,
+    });
+  } catch (err) {
+    row.record_error = err.message;
+  }
+}
+
 async function checkOne(seller, ctx) {
   const { url } = seller.target;
   const row = { host: seller.host, url, checked_at: new Date().toISOString() };
@@ -56,21 +75,7 @@ async function checkOne(seller, ctx) {
   row.outcome = classify({ settled: Boolean(transfer), status: row.paid_status ?? 0, bodyBytes: row.body_bytes ?? 0 });
   if (transfer) ctx.spent += row.amount_usdc;
 
-  if (ctx.registry && ctx.cfg.adminSecret) {
-    try {
-      row.record_tx = await ctx.registry.record(ctx.cfg.adminSecret, {
-        payTo: option.payTo,
-        hostHash: hostHash(url),
-        resourceHash: resourceHash(url),
-        outcome: row.outcome,
-        receipt: row.receipt ?? false,
-        amount,
-        paymentTx: row.payment_tx,
-      });
-    } catch (err) {
-      row.record_error = err.message;
-    }
-  }
+  await recordRow(ctx, row);
   return row;
 }
 
@@ -85,7 +90,7 @@ if (!DRY) {
   const signer = createEd25519Signer(cfg.payerSecret, cfg.network);
   ctx.payer = signer.address;
   ctx.scheme = new ExactStellarScheme(signer, { url: cfg.rpcUrl });
-  if (cfg.registry) ctx.registry = new Registry({ rpcUrl: cfg.rpcUrl, passphrase: cfg.passphrase, contractId: cfg.registry });
+  if (cfg.registry) ctx.registry = new Registry({ rpcUrl: cfg.rpcUrl, passphrase: cfg.passphrase, contractId: cfg.registry, inclusionFee: cfg.inclusionFee });
 }
 
 // One file per day and mode. A run that stops early picks up where it left off:
@@ -110,6 +115,16 @@ const save = () => {
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 2) + "\n");
 };
+
+// Checks bought earlier today whose record did not get written: write them now,
+// without buying again.
+for (const row of rows) {
+  if (!row.outcome || row.record_tx || !ctx.registry || !cfg.adminSecret) continue;
+  if (ONLY && !ONLY.includes(row.host)) continue;
+  await recordRow(ctx, row);
+  save();
+  console.log(`${row.host.padEnd(42)} record ${row.record_tx ? `written  ${row.record_tx.slice(0, 12)}…` : `failed: ${row.record_error}`}`);
+}
 
 for (const seller of sellers) {
   if (done.has(seller.target.url)) continue;
