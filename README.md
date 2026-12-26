@@ -249,11 +249,19 @@ A seller that answers as if it was paid, while no transfer shows on-chain yet, i
 
 Response bodies are never stored, only their size and SHA-256.
 
+## Who pays for the checks
+
+Reading the registry is free, for people and for contracts. It is public on-chain state and we do not charge for it.
+
+Checking is what costs. Each check is the seller's price plus the record: 0.185 XLM for the first host of a payee and 0.096 XLM for each further host. The round of 18 sellers cost 0.068 USDC and 2.35 XLM, about 0.35 US dollars at the time. AgentPay paid for it.
+
+That works for 18 sellers, not for hundreds checked every month. The way we would fund it is a check on demand: a buyer pays over x402 to have a seller checked now, the fee covers the purchase and the record, and the result goes into the same public registry. This is not built.
+
 ## What is not done, and what to know
 
 - **No real seller has failed a check yet.** All 18 delivered, so the refusal after a taken payment is shown with the example seller on testnet, not with a real one.
 - **Not every seller is covered.** Three of the 21 hosts were not bought from; the reasons are under "On-chain". The list itself comes from one catalog, so a seller that is not in the Coinbase Bazaar is not in it.
-- **Writing costs XLM.** A record cost about 0.19 XLM on mainnet. The checker offers 0.002 XLM for inclusion (`ARRIVED_INCLUSION_FEE`); at the network minimum, two of our records expired unincluded and had to be sent again.
+- **Writing costs XLM.** A record cost 0.096 to 0.185 XLM on mainnet. The checker offers 0.002 XLM for inclusion (`ARRIVED_INCLUSION_FEE`); at the network minimum, two of our records expired unincluded and had to be sent again.
 - **One writer.** AgentPay runs the checker and is the only account that can write. A record is our statement about one purchase. The payment it names can be verified by anyone; the judgment that the response was valid cannot.
 - **One purchase is a small sample.** A seller that delivered once can fail the next buyer. The record goes stale after 30 days for that reason.
 - **"Delivered" means a successful, non-empty answer.** It does not grade the quality of the answer, so a seller that answers 200 with an error message inside counts as delivered.
