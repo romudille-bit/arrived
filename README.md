@@ -1,4 +1,4 @@
-# Arrived
+# Arrived, by [AgentPay](https://agentpay.tools)
 
 **Pay a Stellar x402 seller only if it has delivered before.**
 
@@ -6,7 +6,7 @@ With x402, an AI agent pays first and hopes the answer arrives. Wallets built fo
 
 Arrived adds that one fact. It buys from each seller once, records on Stellar what came back, and gives agents a client that pays only sellers with a delivery on record.
 
-Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), December 2026, by [AgentPay](https://agentpay.tools).
+Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail), December 2026.
 
 ## The three parts
 
