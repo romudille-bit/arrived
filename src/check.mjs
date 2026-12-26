@@ -11,15 +11,50 @@ import { ExactStellarScheme } from "@x402/stellar/exact/client";
 import { config } from "./config.mjs";
 import { Registry } from "./registry.mjs";
 import { ask, purchase } from "./buy.mjs";
-import { newServer } from "./settlement.mjs";
+import { findTransfers, newServer, pickTransfer } from "./settlement.mjs";
 import {
-  amountOf, classify, hostHash, hostOf, paymentRequired, resourceHash, stellarOption, toUsdc,
+  amountOf, hostHash, hostOf, paymentRequired, resolveOutcome, resourceHash, stellarOption, toUsdc,
 } from "./x402.mjs";
 
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry");
 const ONLY = args.includes("--only") ? args[args.indexOf("--only") + 1].split(",") : null;
 const URL_ARG = args.includes("--url") ? args[args.indexOf("--url") + 1] : null;
+
+// Sets the row's outcome, or marks it pending: the seller answered as if paid
+// and no transfer has been found yet. A pending row is not recorded and not
+// bought again; a later run looks for the transfer once more.
+function settle(row) {
+  const outcome = resolveOutcome({
+    settled: Boolean(row.payment_tx),
+    status: row.paid_status ?? 0,
+    bodyBytes: row.body_bytes ?? 0,
+    receiptTx: row.receipt_tx,
+    ageSecs: (Date.now() - Date.parse(row.checked_at)) / 1000,
+  });
+  if (outcome === "pending") {
+    row.pending = "answered as if paid, no transfer found yet";
+    delete row.outcome;
+  } else {
+    row.outcome = outcome;
+    delete row.pending;
+  }
+}
+
+// Looks again for the transfer of a pending row.
+async function resolvePending(ctx, row) {
+  const transfers = await findTransfers(ctx.server, {
+    asset: ctx.usdc, from: ctx.payer, to: row.pay_to, amount: BigInt(row.amount), startLedger: row.start_ledger,
+  });
+  const found = pickTransfer(transfers, { receiptTx: row.receipt_tx, used: ctx.used });
+  if (found) {
+    row.payment_tx = found.txHash;
+    row.receipt_matches = row.receipt_tx ? row.receipt_tx === found.txHash : null;
+    ctx.used.add(found.txHash);
+    ctx.spent += row.amount_usdc;
+  }
+  settle(row);
+}
 
 // Writes one check to the registry. A row that already has its record is left alone.
 async function recordRow(ctx, row) {
@@ -71,10 +106,8 @@ async function checkOne(seller, ctx) {
 
   const { body: _body, ...bought } = await purchase(ctx, url, asked, required, option);
   Object.assign(row, bought);
-  const transfer = row.payment_tx;
-  row.outcome = classify({ settled: Boolean(transfer), status: row.paid_status ?? 0, bodyBytes: row.body_bytes ?? 0 });
-  if (transfer) ctx.spent += row.amount_usdc;
-
+  if (row.payment_tx) ctx.spent += row.amount_usdc;
+  settle(row);
   await recordRow(ctx, row);
   return row;
 }
@@ -90,7 +123,7 @@ if (!DRY) {
   const signer = createEd25519Signer(cfg.payerSecret, cfg.network);
   ctx.payer = signer.address;
   ctx.scheme = new ExactStellarScheme(signer, { url: cfg.rpcUrl });
-  if (cfg.registry) ctx.registry = new Registry({ rpcUrl: cfg.rpcUrl, passphrase: cfg.passphrase, contractId: cfg.registry, inclusionFee: cfg.inclusionFee });
+  if (cfg.registry) ctx.registry = new Registry({ rpcUrls: cfg.rpcUrls, passphrase: cfg.passphrase, contractId: cfg.registry, inclusionFee: cfg.inclusionFee });
 }
 
 // One file per day and mode. A run that stops early picks up where it left off:
@@ -100,7 +133,7 @@ const file = DRY ? "data/dry-run.json" : `data/checks-${cfg.network.split(":")[1
 const previous = !DRY && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
 const rows = previous?.rows ?? [];
 ctx.spent = previous?.spent_usdc ?? 0;
-const done = new Set(rows.filter((r) => r.outcome).map((r) => r.url));
+const done = new Set(rows.filter((r) => r.outcome || r.pending).map((r) => r.url));
 ctx.used = new Set(rows.map((r) => r.payment_tx).filter(Boolean));
 
 const save = () => {
@@ -115,6 +148,14 @@ const save = () => {
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 2) + "\n");
 };
+
+// Purchases made earlier today that could not be settled yet: look again.
+for (const row of DRY ? [] : rows) {
+  if (!row.pending || (ONLY && !ONLY.includes(row.host))) continue;
+  await resolvePending(ctx, row);
+  save();
+  console.log(`${row.host.padEnd(42)} ${row.outcome ?? "still pending; run again in a few minutes"}`);
+}
 
 // Checks bought earlier today whose record did not get written: write them now,
 // without buying again.
@@ -132,7 +173,7 @@ for (const seller of sellers) {
   const at = rows.findIndex((r) => r.url === row.url);
   if (at === -1) rows.push(row); else rows[at] = row;
   save();
-  const what = row.outcome || row.skipped || row.error || `asks ${row.amount_usdc} USDC (${row.method})`;
+  const what = row.outcome || row.pending || row.skipped || row.error || `asks ${row.amount_usdc} USDC (${row.method})`;
   console.log(`${row.host.padEnd(42)} ${what}${row.payment_tx ? `  ${row.payment_tx.slice(0, 12)}…` : ""}`);
 }
 save();

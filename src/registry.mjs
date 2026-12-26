@@ -37,9 +37,15 @@ function decodeStatus(s) {
 }
 
 export class Registry {
-  constructor({ rpcUrl, passphrase, contractId, inclusionFee = "20000" }) {
+  /**
+   * `rpcUrls` are tried in order for reads; writes go to the first. `servers`
+   * replaces them with ready-made clients (used by the tests).
+   */
+  constructor({ rpcUrl, rpcUrls, servers, passphrase, contractId, inclusionFee = "20000" }) {
     if (!contractId) throw new Error("no registry contract set (ARRIVED_REGISTRY)");
-    this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") });
+    this.servers = servers
+      ?? (rpcUrls ?? [rpcUrl]).map((url) => new rpc.Server(url, { allowHttp: url.startsWith("http://") }));
+    this.server = this.servers[0];
     this.passphrase = passphrase;
     this.contract = new Contract(contractId);
     this.contractId = contractId;
@@ -53,9 +59,21 @@ export class Registry {
       .addOperation(this.contract.call(method, ...args))
       .setTimeout(30)
       .build();
-    const sim = await this.server.simulateTransaction(tx);
-    if (rpc.Api.isSimulationError(sim)) throw new Error(`registry ${method}: ${sim.error}`);
-    return scValToNative(sim.result.retval);
+    // A server that cannot be reached is skipped; each is tried twice before giving up.
+    // An answer from the contract, even an error, is final.
+    let unreachable;
+    for (const server of [...this.servers, ...this.servers]) {
+      let sim;
+      try {
+        sim = await server.simulateTransaction(tx);
+      } catch (err) {
+        unreachable = err;
+        continue;
+      }
+      if (rpc.Api.isSimulationError(sim)) throw new Error(`registry ${method}: ${sim.error}`);
+      return scValToNative(sim.result.retval);
+    }
+    throw new Error(`no Stellar RPC server could be reached (${unreachable.message}); set ARRIVED_RPC_URL to another one`);
   }
 
   /** Status of one host of a payee, or null if it was never checked. */

@@ -133,4 +133,4 @@ async function main() {
     (failed ? ` (${failed} catalog pages failed; counts are a lower bound)` : ""));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

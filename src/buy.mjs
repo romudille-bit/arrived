@@ -11,10 +11,19 @@ export async function request(url, call, extraHeaders = {}) {
   const started = Date.now();
   const target = new URL(url);
   for (const [k, v] of Object.entries(call.query ?? {})) target.searchParams.set(k, String(v));
-  const init = { method: call.method, headers: { ...HEADERS, ...extraHeaders }, signal: AbortSignal.timeout(60_000) };
-  if (call.method === "POST") {
-    init.headers["content-type"] = "application/json";
-    init.body = JSON.stringify(call.body ?? {});
+  const init = {
+    method: call.method,
+    headers: { ...HEADERS, ...(call.headers ?? {}), ...extraHeaders },
+    signal: AbortSignal.timeout(60_000),
+  };
+  if (call.method !== "GET" && call.method !== "HEAD") {
+    const body = call.body ?? {};
+    if (typeof body === "string") {
+      init.body = body;
+    } else {
+      init.headers["content-type"] ??= "application/json";
+      init.body = JSON.stringify(body);
+    }
   }
   const res = await fetch(target, init);
   const body = Buffer.from(await res.arrayBuffer());
@@ -22,8 +31,9 @@ export async function request(url, call, extraHeaders = {}) {
 }
 
 /**
- * The unpaid request. Uses the call the seller lists; without one, tries GET
- * and then POST, and follows the example call the 402 itself carries.
+ * The unpaid request. Uses the call it is given: the buyer's own, or the one
+ * the seller lists. Without one, tries GET and then POST, and follows the
+ * example call the 402 itself carries.
  */
 export async function ask(url, listed) {
   if (listed) return { call: listed, ...(await request(url, listed)) };
@@ -31,7 +41,8 @@ export async function ask(url, listed) {
   for (const method of ["GET", "POST"]) {
     const call = { method, path: {}, query: {}, body: method === "POST" ? {} : null };
     last = { call, ...(await request(url, call)) };
-    if (last.res.status === 402) break;
+    // A request for payment, or a free answer: no need to try another method.
+    if (last.res.status === 402 || last.res.ok) break;
   }
   if (last.res.status === 402) {
     const required = paymentRequired(last.res.headers, last.body.toString("utf8"));
@@ -50,8 +61,8 @@ export async function ask(url, listed) {
  */
 export async function purchase({ scheme, server, payer, used }, url, asked, required, option) {
   const amount = amountOf(option);
-  const out = {};
   const startLedger = (await server.getLatestLedger()).sequence;
+  const out = { start_ledger: startLedger };
   let paid;
   try {
     const { payload } = await scheme.createPaymentPayload(required.x402Version ?? 2, option);

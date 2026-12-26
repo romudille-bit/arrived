@@ -8,6 +8,9 @@
   "engines": {
     "node": ">=22"
   },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
   "bin": {
     "arrived": "bin/arrived.mjs"
   },

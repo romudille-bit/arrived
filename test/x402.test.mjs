@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   amountOf, classify, hostHash, hostOf, paymentRequired, paymentResponse, paymentSignature,
-  resourceHash, stellarOption, toUsdc,
+  resolveOutcome, resourceHash, stellarOption, toUsdc,
 } from "../src/x402.mjs";
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64");
@@ -68,4 +68,23 @@ test("the delivery rule", () => {
   assert.equal(classify({ settled: true, status: 402, bodyBytes: 40 }), "charged_not_delivered");
   assert.equal(classify({ settled: false, status: 200, bodyBytes: 40 }), "not_charged");
   assert.equal(classify({ settled: false, status: 400, bodyBytes: 40 }), "not_charged");
+});
+
+test("a successful answer with no transfer yet is pending, then not charged", () => {
+  const answer = { settled: false, status: 200, bodyBytes: 120 };
+  assert.equal(resolveOutcome({ ...answer, ageSecs: 30 }), "pending");
+  assert.equal(resolveOutcome({ ...answer, ageSecs: 301 }), "not_charged");
+});
+
+test("a receipt with no transfer yet is pending whatever the status", () => {
+  assert.equal(resolveOutcome({ settled: false, status: 500, bodyBytes: 0, receiptTx: "ab".repeat(32), ageSecs: 10 }), "pending");
+});
+
+test("a refusal with no receipt is not charged at once", () => {
+  assert.equal(resolveOutcome({ settled: false, status: 402, bodyBytes: 40, ageSecs: 5 }), "not_charged");
+});
+
+test("a found transfer settles the outcome at any age", () => {
+  assert.equal(resolveOutcome({ settled: true, status: 200, bodyBytes: 9, ageSecs: 5 }), "delivered");
+  assert.equal(resolveOutcome({ settled: true, status: 200, bodyBytes: 0, ageSecs: 5 }), "charged_not_delivered");
 });

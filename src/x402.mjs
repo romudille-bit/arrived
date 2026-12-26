@@ -71,3 +71,18 @@ export function classify({ settled, status, bodyBytes }) {
   if (!settled) return "not_charged";
   return status >= 200 && status < 300 && bodyBytes > 0 ? "delivered" : "charged_not_delivered";
 }
+
+/** How long a seller that answered as if paid is given to settle on-chain. */
+export const SETTLE_GRACE_SECS = 300;
+
+/**
+ * The outcome to record, or "pending" when it is too early to say. A seller
+ * that answered successfully, or returned a receipt, may settle a little after
+ * it answers. Until the grace period is over, a missing transfer is not
+ * written down as "not charged".
+ */
+export function resolveOutcome({ settled, status, bodyBytes, receiptTx = null, ageSecs = Infinity, graceSecs = SETTLE_GRACE_SECS }) {
+  if (settled) return classify({ settled, status, bodyBytes });
+  const mayStillSettle = (status >= 200 && status < 300) || Boolean(receiptTx);
+  return mayStillSettle && ageSecs < graceSecs ? "pending" : "not_charged";
+}

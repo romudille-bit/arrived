@@ -24,10 +24,12 @@ export function decide(status, nowSecs, maxAgeSecs) {
 
 /**
  * Asks the seller for its price, then asks the registry about the seller.
- * Returns everything `pay` needs, plus the decision.
+ * `call` is the buyer's own request (method, query, body, headers); without
+ * one the seller's example call is used. Returns everything paying needs,
+ * plus the decision.
  */
-export async function inspect(cfg, registry, url) {
-  const asked = await ask(url, null);
+export async function inspect(cfg, registry, url, call = null) {
+  const asked = await ask(url, call);
   const base = { url, host: hostOf(url), asked };
   if (asked.res.status !== 402) {
     return { ...base, pay: false, reason: `the endpoint answered ${asked.res.status} and asked for no payment` };
