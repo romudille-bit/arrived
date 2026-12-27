@@ -147,6 +147,8 @@ stellar contract invoke --network testnet --source-account <any funded testnet a
 
 ## On-chain
 
+The links below go to the StellarExpert explorer. If it does not load, any mainnet transaction here can also be opened at `https://horizon.stellar.org/transactions/<hash>`, and `npm run list` reads the registry straight from the network.
+
 ### Stellar mainnet
 
 | | |
